@@ -1,0 +1,16 @@
+---
+- ansible.builtin.import_tasks: repositories.yml
+  tags:
+    - repositories
+
+- ansible.builtin.import_tasks: install.yml
+  tags:
+    - install
+
+- ansible.builtin.import_tasks: network.yml
+  tags:
+    - network
+
+- ansible.builtin.import_tasks: configure.yml
+  tags:
+    - configure

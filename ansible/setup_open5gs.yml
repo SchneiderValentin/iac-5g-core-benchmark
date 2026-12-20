@@ -1,0 +1,7 @@
+---
+- name: Deploy and configure Open5GS
+  hosts: open5gs
+  become: true
+
+  roles:
+    - open5gs

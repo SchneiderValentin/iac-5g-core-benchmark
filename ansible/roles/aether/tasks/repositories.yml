@@ -1,0 +1,39 @@
+---
+- name: Install Aether OnRamp prerequisites
+  ansible.builtin.apt:
+    name:
+      - sshpass
+      - ansible
+      - make
+      - git
+    state: present
+    update_cache: true
+    lock_timeout: 120
+
+- name: Clone Aether OnRamp repository
+  ansible.builtin.git:
+    repo: https://github.com/opennetworkinglab/aether-onramp.git
+    dest: "{{ aether_onramp_dir }}"
+    update: false
+
+- name: Check if Aether OnRamp requirements.yml exists
+  ansible.builtin.stat:
+    path: "{{ aether_onramp_dir }}/requirements.yml"
+  register: aether_requirements
+
+- name: Install Aether OnRamp Ansible collections locally
+  ansible.builtin.command: >
+    ansible-galaxy collection install
+    -r requirements.yml
+    -p {{ aether_onramp_dir }}/collections
+  args:
+    chdir: "{{ aether_onramp_dir }}"
+  when: aether_requirements.stat.exists
+  changed_when: false
+
+- name: Ensure kubernetes.core collection is installed in Aether collections dir
+  ansible.builtin.command: >
+    ansible-galaxy collection install
+    kubernetes.core
+    -p {{ aether_onramp_dir }}/collections
+  changed_when: false

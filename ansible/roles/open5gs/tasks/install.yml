@@ -1,0 +1,70 @@
+---
+- name: Install MongoDB
+  ansible.builtin.apt:
+    name: mongodb-org
+    state: present
+    update_cache: true
+    lock_timeout: 120
+
+- name: Install Node.js with npm for Open5GS WebUI
+  ansible.builtin.apt:
+    name: nodejs
+    state: latest
+    update_cache: true
+    lock_timeout: 120
+
+- name: Install Open5GS packages
+  ansible.builtin.apt:
+    name: open5gs
+    state: present
+    update_cache: true
+    lock_timeout: 120
+
+- name: Enable and start MongoDB service
+  ansible.builtin.systemd:
+    name: mongod
+    state: started
+    enabled: true
+
+- name: Wait for MongoDB to accept connections
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 27017
+    state: started
+    timeout: 30
+    delay: 1
+
+- name: Start and enable all Open5GS core daemons
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - open5gs-amfd
+    - open5gs-ausfd
+    - open5gs-bsfd
+    - open5gs-hssd
+    - open5gs-mmed
+    - open5gs-nrfd
+    - open5gs-nssfd
+    - open5gs-pcfd
+    - open5gs-pcrfd
+    - open5gs-scpd
+    - open5gs-seppd
+    - open5gs-sgwcd
+    - open5gs-sgwud
+    - open5gs-smfd
+    - open5gs-udmd
+    - open5gs-udrd
+    - open5gs-upfd
+
+- name: Install Open5GS WebUI
+  ansible.builtin.command: /usr/local/src/open5gs-webui-install.sh
+  args:
+    creates: /usr/lib/node_modules/open5gs/package.json
+
+- name: Enable and start Open5GS WebUI service
+  ansible.builtin.systemd:
+    name: open5gs-webui
+    state: started
+    enabled: true

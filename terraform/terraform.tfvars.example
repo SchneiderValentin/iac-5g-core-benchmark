@@ -1,0 +1,8 @@
+# Var template
+# Add target_core
+
+proxmox_endpoint  = "https://<proxmox-host>:8006/"
+proxmox_api_token = "<user>@pve!<token-id>=<token-secret>"
+ssh_public_keys = [
+  "ssh-ed25519 <public-key>",
+]

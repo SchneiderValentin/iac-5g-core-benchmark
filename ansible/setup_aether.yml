@@ -1,0 +1,7 @@
+---
+- name: Deploy and configure Aether SD-Core
+  hosts: aether
+  become: true
+
+  roles:
+    - aether

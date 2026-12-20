@@ -1,0 +1,21 @@
+---
+- name: Configure Open5GS NRF
+  ansible.builtin.template:
+    src: nrf.yml.j2
+    dest: /etc/open5gs/nrf.yaml
+    mode: "0644"
+  notify: Restart NRF service
+
+- name: Configure Open5GS AMF
+  ansible.builtin.template:
+    src: amf.yml.j2
+    dest: /etc/open5gs/amf.yaml
+    mode: "0644"
+  notify: Restart AMF service
+
+- name: Configure Open5GS UPF
+  ansible.builtin.template:
+    src: upf.yml.j2
+    dest: /etc/open5gs/upf.yaml
+    mode: "0644"
+  notify: Restart UPF service

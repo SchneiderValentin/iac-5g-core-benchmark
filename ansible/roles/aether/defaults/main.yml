@@ -1,0 +1,17 @@
+---
+aether_onramp_dir: "/opt/aether-onramp"
+aether_node1_ip: "127.0.0.1"
+aether_ansible_connection: "local"
+aether_ansible_user: "ubuntu"
+
+aether_amf_ip: "{{ ansible_host | default(ansible_default_ipv4.address) }}"
+aether_data_iface: "{{ ansible_default_ipv4.interface }}"
+
+aether_onramp_env:
+  PWD: "{{ aether_onramp_dir }}"
+  ANSIBLE_COLLECTIONS_PATH: "{{ aether_onramp_dir }}/collections:/root/.ansible/collections:/usr/share/ansible/collections"
+  ANSIBLE_HOST_KEY_CHECKING: "False"
+
+aether_kube_env:
+  KUBECONFIG: /etc/rancher/rke2/rke2.yaml
+  PATH: "/var/lib/rancher/rke2/bin:/usr/local/bin:{{ ansible_env.PATH }}"

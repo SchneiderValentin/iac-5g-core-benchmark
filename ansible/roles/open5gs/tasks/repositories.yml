@@ -1,0 +1,61 @@
+---
+- name: Install Open5GS and MongoDB prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - git
+      - gnupg
+      - iptables
+      - iptables-persistent
+      - software-properties-common
+    state: present
+    update_cache: true
+    lock_timeout: 120
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+
+- name: Ensure apt keyrings directory exists
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Download MongoDB GPG key
+  ansible.builtin.get_url:
+    url: https://pgp.mongodb.com/server-8.0.asc
+    dest: /etc/apt/keyrings/mongodb-server-8.0.asc
+    mode: "0644"
+
+- name: Add MongoDB apt repository
+  ansible.builtin.apt_repository:
+    repo: "deb [ arch=amd64,arm64 signed-by=/etc/apt/keyrings/mongodb-server-8.0.asc ] https://repo.mongodb.org/apt/ubuntu {{ ansible_distribution_release }}/mongodb-org/8.0 multiverse"
+    state: present
+    filename: mongodb-org-8.0
+
+- name: Download NodeSource GPG key
+  ansible.builtin.get_url:
+    url: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key
+    dest: /etc/apt/keyrings/nodesource.asc
+    mode: "0644"
+
+- name: Add Node.js repository for Open5GS WebUI
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_20.x nodistro main"
+    state: present
+    filename: nodesource
+
+- name: Download Open5GS WebUI install script
+  ansible.builtin.get_url:
+    url: https://open5gs.org/open5gs/assets/webui/install
+    dest: /usr/local/src/open5gs-webui-install.sh
+    mode: "0755"
+
+- name: Add Open5GS PPA repository
+  ansible.builtin.apt_repository:
+    repo: ppa:open5gs/latest
+    state: present
+  register: open5gs_ppa
+  retries: 3
+  delay: 5
+  until: open5gs_ppa is succeeded

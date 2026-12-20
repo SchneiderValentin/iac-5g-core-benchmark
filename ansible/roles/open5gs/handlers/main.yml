@@ -1,0 +1,21 @@
+---
+- name: Restart NRF service
+  ansible.builtin.systemd:
+    name: open5gs-nrfd
+    state: restarted
+
+- name: Restart AMF service
+  ansible.builtin.systemd:
+    name: open5gs-amfd
+    state: restarted
+
+- name: Restart UPF service
+  ansible.builtin.systemd:
+    name: open5gs-upfd
+    state: restarted
+
+- name: Restart WebUI service
+  ansible.builtin.systemd:
+    name: open5gs-webui
+    daemon_reload: true
+    state: restarted

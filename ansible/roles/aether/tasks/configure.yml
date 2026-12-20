@@ -1,0 +1,34 @@
+---
+- name: Generate Aether OnRamp hosts.ini
+  ansible.builtin.template:
+    src: hosts.ini.j2
+    dest: "{{ aether_onramp_dir }}/hosts.ini"
+    mode: "0644"
+    backup: true
+
+- name: Generate Aether OnRamp main.yml
+  ansible.builtin.template:
+    src: main.yml.j2
+    dest: "{{ aether_onramp_dir }}/vars/main.yml"
+    mode: "0644"
+    backup: true
+
+- name: Create custom SD-Core Helm values from upstream template
+  ansible.builtin.copy:
+    src: "{{ aether_onramp_dir }}/deps/5gc/roles/core/templates/sdcore-5g-values.yaml"
+    dest: "{{ aether_onramp_dir }}/vars/sdcore-5g-values-intdb.yaml"
+    remote_src: true
+    mode: "0644"
+
+- name: Align Aether SD-Core PLMN, slice, and DNN with shared 5G configuration
+  ansible.builtin.replace:
+    path: "{{ aether_onramp_dir }}/vars/sdcore-5g-values-intdb.yaml"
+    regexp: "{{ item.regexp }}"
+    replace: "{{ item.replace }}"
+  loop:
+    - { regexp: 'plmnId:\s*"00101"', replace: 'plmnId: "{{ mcc }}{{ mnc }}"' }
+    - { regexp: '(?m)^(\s*)mcc:\s*"001"$', replace: '\1mcc: "{{ mcc }}"' }
+    - { regexp: '(?m)^(\s*)mnc:\s*"01"$', replace: '\1mnc: "{{ mnc }}"' }
+    - { regexp: '(?m)^(\s*)sd:\s*"010203"$', replace: '\1sd: "{{ sd }}"' }
+    - { regexp: '(?m)^(\s*)sst:\s*1$', replace: '\1sst: {{ sst }}' }
+    - { regexp: '(?m)^(\s*)- dnn:\s*internet$', replace: '\1- dnn: {{ dnn }}' }

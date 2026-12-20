@@ -1,0 +1,33 @@
+---
+- name: Wait for Cloud-Init completion on target core node
+  hosts: core
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Wait for SSH connectivity
+      ansible.builtin.wait_for_connection:
+        timeout: 180
+        delay: 5
+
+    - name: Wait for cloud-init to finish
+      ansible.builtin.command: cloud-init status --wait
+      failed_when: false
+      changed_when: false
+
+    - name: Configure APT network timeouts
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/99-resilience
+        mode: "0644"
+        content: |
+          Acquire::ForceIPv4 "true";
+          Acquire::Retries "3";
+          Acquire::http::Timeout "30";
+          Acquire::https::Timeout "30";
+          Acquire::http::Pipeline-Depth "0";
+
+- name: Deploy and configure Open5GS
+  ansible.builtin.import_playbook: setup_open5gs.yml
+
+- name: Deploy and configure Aether SD-Core
+  ansible.builtin.import_playbook: setup_aether.yml

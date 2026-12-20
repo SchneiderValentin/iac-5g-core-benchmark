@@ -1,0 +1,44 @@
+---
+- name: Verify inner Aether OnRamp connection
+  ansible.builtin.command: make aether-pingall
+  args:
+    chdir: "{{ aether_onramp_dir }}"
+  environment: "{{ aether_onramp_env }}"
+  register: pingall_result
+  changed_when: false
+
+- name: Print inner connection verification results
+  ansible.builtin.debug:
+    var: pingall_result.stdout_lines
+
+- name: Install RKE2 Kubernetes cluster
+  ansible.builtin.command: make aether-k8s-install
+  args:
+    chdir: "{{ aether_onramp_dir }}"
+  environment: "{{ aether_onramp_env }}"
+
+- name: Check Kubernetes pod status
+  ansible.builtin.command: kubectl get pods --all-namespaces
+  environment: "{{ aether_kube_env }}"
+  register: kubectl_pods
+  changed_when: false
+
+- name: Print Kubernetes pod status
+  ansible.builtin.debug:
+    var: kubectl_pods.stdout_lines
+
+- name: Install Aether SD-Core
+  ansible.builtin.command: make aether-5gc-install
+  args:
+    chdir: "{{ aether_onramp_dir }}"
+  environment: "{{ aether_onramp_env }}"
+
+- name: Check SD-Core pod status
+  ansible.builtin.command: kubectl get pods -n aether-5gc
+  environment: "{{ aether_kube_env }}"
+  register: sdcore_pods
+  changed_when: false
+
+- name: Print SD-Core pod status
+  ansible.builtin.debug:
+    var: sdcore_pods.stdout_lines

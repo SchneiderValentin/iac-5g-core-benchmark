@@ -1,0 +1,11 @@
+---
+mcc: "999"
+mnc: "70"
+tac: 1
+sst: 1
+sd: "010203"
+dnn: "internet"
+
+open5gs_ue_ip_pool: "10.45.0.0/16"
+open5gs_ue_ip_gateway: "10.45.0.1"
+aether_ue_ip_pool: "192.168.0.0/16"
