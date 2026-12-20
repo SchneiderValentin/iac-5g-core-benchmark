@@ -1,4 +1,36 @@
 ---
+- name: Configure Open5GS database connection
+  ansible.builtin.lineinfile:
+    path: "/etc/open5gs/{{ item }}"
+    regexp: '^db_uri:'
+    line: "db_uri: mongodb://{{ db_host }}/open5gs"
+  loop:
+    - udr.yaml
+    - pcf.yaml
+    - hss.yaml
+    - pcrf.yaml
+  notify:
+    - Restart UDR service
+    - Restart PCF service
+    - Restart HSS service
+    - Restart PCRF service
+
+# systemd-drop in setup for WebUI
+- name: Create Open5GS WebUI drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/open5gs-webui.service.d
+    state: directory
+    mode: "0755"
+
+- name: Configure Open5GS WebUI database connection
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/open5gs-webui.service.d/override.conf
+    mode: "0644"
+    content: |
+      [Service]
+      Environment=DB_URI=mongodb://{{ db_host }}/open5gs
+  notify: Restart WebUI service
+
 - name: Configure Open5GS NRF
   ansible.builtin.template:
     src: nrf.yml.j2

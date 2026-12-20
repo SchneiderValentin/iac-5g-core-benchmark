@@ -14,6 +14,26 @@
     name: open5gs-upfd
     state: restarted
 
+- name: Restart UDR service
+  ansible.builtin.systemd:
+    name: open5gs-udrd
+    state: restarted
+
+- name: Restart PCF service
+  ansible.builtin.systemd:
+    name: open5gs-pcfd
+    state: restarted
+
+- name: Restart HSS service
+  ansible.builtin.systemd:
+    name: open5gs-hssd
+    state: restarted
+
+- name: Restart PCRF service
+  ansible.builtin.systemd:
+    name: open5gs-pcrfd
+    state: restarted
+
 - name: Restart WebUI service
   ansible.builtin.systemd:
     name: open5gs-webui

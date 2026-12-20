@@ -1,0 +1,7 @@
+---
+- name: Install MongoDB
+  ansible.builtin.apt:
+    name: mongodb-org
+    state: present
+    update_cache: true
+    lock_timeout: 120

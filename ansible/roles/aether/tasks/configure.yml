@@ -16,13 +16,25 @@
 - name: Create custom SD-Core Helm values from upstream template
   ansible.builtin.copy:
     src: "{{ aether_onramp_dir }}/deps/5gc/roles/core/templates/sdcore-5g-values.yaml"
-    dest: "{{ aether_onramp_dir }}/vars/sdcore-5g-values-intdb.yaml"
+    dest: "{{ aether_onramp_dir }}/vars/sdcore-5g-values.yaml"
     remote_src: true
     mode: "0644"
 
+- name: Disable in-cluster MongoDB in SD-Core Helm values
+  ansible.builtin.replace:
+    path: "{{ aether_onramp_dir }}/vars/sdcore-5g-values.yaml"
+    regexp: '(?m)^(  mongodb:\n)    enabled: true'
+    replace: '\1    enabled: false'
+
+- name: Configure external MongoDB connection in SD-Core Helm values
+  ansible.builtin.replace:
+    path: "{{ aether_onramp_dir }}/vars/sdcore-5g-values.yaml"
+    regexp: '(?m)^(    mongodb:\n      name: aether\n      authKeysDbName: authentication)$'
+    replace: "\\1\n      url: mongodb://{{ db_host }}:27017/?replicaSet=rs0\n      authUrl: mongodb://{{ db_host }}:27017/?replicaSet=rs0"
+
 - name: Align Aether SD-Core PLMN, slice, and DNN with shared 5G configuration
   ansible.builtin.replace:
-    path: "{{ aether_onramp_dir }}/vars/sdcore-5g-values-intdb.yaml"
+    path: "{{ aether_onramp_dir }}/vars/sdcore-5g-values.yaml"
     regexp: "{{ item.regexp }}"
     replace: "{{ item.replace }}"
   loop:

@@ -1,15 +1,8 @@
 ---
-- name: Install MongoDB
-  ansible.builtin.apt:
-    name: mongodb-org
-    state: present
-    update_cache: true
-    lock_timeout: 120
-
 - name: Install Node.js with npm for Open5GS WebUI
   ansible.builtin.apt:
     name: nodejs
-    state: latest
+    state: present
     update_cache: true
     lock_timeout: 120
 
@@ -20,15 +13,9 @@
     update_cache: true
     lock_timeout: 120
 
-- name: Enable and start MongoDB service
-  ansible.builtin.systemd:
-    name: mongod
-    state: started
-    enabled: true
-
 - name: Wait for MongoDB to accept connections
   ansible.builtin.wait_for:
-    host: 127.0.0.1
+    host: "{{ db_host }}"
     port: 27017
     state: started
     timeout: 30
@@ -58,10 +45,33 @@
     - open5gs-udrd
     - open5gs-upfd
 
+# Skips install scripts check for local MongoDB
+- name: Patch Open5GS WebUI install script for external MongoDB
+  ansible.builtin.replace:
+    path: /usr/local/src/open5gs-webui-install.sh
+    regexp: 'if \[ ! -x /usr/bin/mongod \]; then'
+    replace: 'if false; then'
+
 - name: Install Open5GS WebUI
   ansible.builtin.command: /usr/local/src/open5gs-webui-install.sh
   args:
     creates: /usr/lib/node_modules/open5gs/package.json
+
+# Installer script only created admin for internal DB-setup (Changed at milestone 2)
+- name: Create Open5GS WebUI default admin account
+  ansible.builtin.shell: |
+    set -euo pipefail
+    if [ "$(mongosh --quiet open5gs --eval 'db.accounts.countDocuments({username: "admin"})')" = "0" ]; then
+      curl -fsSL https://raw.githubusercontent.com/open5gs/open5gs/main/docs/assets/webui/mongo-init.js | mongosh --quiet open5gs
+      echo "SEEDED"
+    else
+      echo "EXISTS"
+    fi
+  args:
+    executable: /bin/bash
+  delegate_to: db
+  register: webui_seed
+  changed_when: "'SEEDED' in webui_seed.stdout"
 
 - name: Enable and start Open5GS WebUI service
   ansible.builtin.systemd:

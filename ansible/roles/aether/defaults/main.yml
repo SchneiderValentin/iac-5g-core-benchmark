@@ -1,5 +1,6 @@
 ---
 aether_onramp_dir: "/opt/aether-onramp"
+aether_onramp_version: "d82c8ae"
 aether_node1_ip: "127.0.0.1"
 aether_ansible_connection: "local"
 aether_ansible_user: "ubuntu"

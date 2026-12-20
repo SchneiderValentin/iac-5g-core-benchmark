@@ -15,7 +15,7 @@ The diagram shows the target lifecycle of each testbed run. The testbed is provi
 ## Milestones
 
 - [x] **Single-Node Core Deployment:** Automated provisioning, deployment, and configuration of Open5GS and Aether SD-Core with internal databases.
-- [ ] **Database Decoupling:** Dedicated MongoDB VMs separated from the core nodes.
+- [x] **Database Decoupling:** Dedicated MongoDB VM separated from the core nodes.
 - [ ] **SSoT Subscriber Provisioning:** Automated bulk subscriber seeding shared across both cores.
 - [ ] **RAN/UE Simulation:** Dedicated UE/gNB node and health checks.
 - [ ] **Automated Benchmark Suite:** Control-plane load testing with benchmark and IaC lifecycle metric exports.

@@ -1,0 +1,12 @@
+---
+- name: Check if UFW is installed
+  ansible.builtin.stat:
+    path: /usr/sbin/ufw
+  register: ufw_bin
+
+- name: Stop and disable UFW
+  ansible.builtin.service:
+    name: ufw
+    state: stopped
+    enabled: false
+  when: ufw_bin.stat.exists

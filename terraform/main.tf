@@ -1,5 +1,15 @@
 locals {
-  core_specs = {
+  base_vms = {
+    "db" = {
+      vm_id     = 201
+      ip        = "10.254.0.201"
+      cores     = 2
+      memory_mb = 4096
+      disk_size = 20
+    }
+  }
+
+  core_vms = {
     "aether" = {
       vm_id     = 203
       ip        = "10.254.0.203"
@@ -16,13 +26,16 @@ locals {
     }
   }
 
-  selected_vm = {
-    (var.target_core) = local.core_specs[var.target_core]
+  selected_core = {
+    for name, spec in local.core_vms : name => spec
+    if name == var.target_core
   }
+
+  selected_vms = merge(local.base_vms, local.selected_core)
 }
 
-resource "proxmox_virtual_environment_vm" "core" {
-  for_each = local.selected_vm
+resource "proxmox_virtual_environment_vm" "vms" {
+  for_each = local.selected_vms
 
   name      = each.key
   node_name = "pve"
@@ -79,9 +92,9 @@ resource "proxmox_virtual_environment_vm" "core" {
   }
 }
 
-output "core_vm" {
+output "vms" {
   value = {
-    for name, vm in proxmox_virtual_environment_vm.core : name => {
+    for name, vm in proxmox_virtual_environment_vm.vms : name => {
       vm_id = vm.vm_id
       ip    = vm.initialization[0].ip_config[0].ipv4[0].address
     }

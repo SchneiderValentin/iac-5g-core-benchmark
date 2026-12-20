@@ -1,6 +1,6 @@
 ---
-- name: Wait for Cloud-Init completion on target core node
-  hosts: core
+- name: Wait for Cloud-Init completion on target nodes
+  hosts: all
   become: true
   gather_facts: false
 
@@ -25,6 +25,9 @@
           Acquire::http::Timeout "30";
           Acquire::https::Timeout "30";
           Acquire::http::Pipeline-Depth "0";
+
+- name: Deploy and configure MongoDB
+  ansible.builtin.import_playbook: setup_db.yml
 
 - name: Deploy and configure Open5GS
   ansible.builtin.import_playbook: setup_open5gs.yml

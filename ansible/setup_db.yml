@@ -1,0 +1,7 @@
+---
+- name: Deploy and configure MongoDB
+  hosts: database
+  become: true
+
+  roles:
+    - mongodb

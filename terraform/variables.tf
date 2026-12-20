@@ -22,10 +22,10 @@ variable "ssh_public_keys" {
 
 variable "target_core" {
   type        = string
-  description = "Provisioned core -> 'open5gs' or 'aether'"
+  description = "Provisioned core -> 'open5gs', 'aether', or 'none'. 'none' fo core-only teardown"
 
   validation {
-    condition     = contains(["open5gs", "aether"], var.target_core)
-    error_message = "target_core must be either \"open5gs\" or \"aether\"."
+    condition     = contains(["open5gs", "aether", "none"], var.target_core)
+    error_message = "target_core must be \"open5gs\", \"aether\", or \"none\"."
   }
 }

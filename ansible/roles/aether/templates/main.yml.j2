@@ -22,26 +22,7 @@ k8s:
     version: v3.20.0
 
 core:
-  values_file: "vars/sdcore-5g-values-intdb.yaml"
-
-  mongodb:
-    members: 1
-    arbiters: 0
-    resources:
-      mongod:
-        requests:
-          cpu: "250m"
-          memory: "256Mi"
-        limits:
-          cpu: "2"
-          memory: "2Gi"
-      agent:
-        requests:
-          cpu: "50m"
-          memory: "128Mi"
-        limits:
-          cpu: "500m"
-          memory: "512Mi"
+  values_file: "vars/sdcore-5g-values.yaml"
 
   networks:
     access:
@@ -50,12 +31,13 @@ core:
   helm:
     local_charts: false
     chart_ref: oci://ghcr.io/omec-project/sd-core
-    chart_version: 6.1.3
+    chart_version: 6.2.0
 
   upf:
     mode: af_packet
     instances:
       default:
+        dnn: "{{ dnn }}"
         ue_ip_pool: "{{ aether_ue_ip_pool }}"
 
   amf:

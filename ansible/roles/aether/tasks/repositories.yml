@@ -14,6 +14,7 @@
   ansible.builtin.git:
     repo: https://github.com/opennetworkinglab/aether-onramp.git
     dest: "{{ aether_onramp_dir }}"
+    version: "{{ aether_onramp_version }}"
     update: false
 
 - name: Check if Aether OnRamp requirements.yml exists

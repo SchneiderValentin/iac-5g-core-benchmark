@@ -1,4 +1,12 @@
 ---
+- name: Wait for MongoDB to accept connections
+  ansible.builtin.wait_for:
+    host: "{{ db_host }}"
+    port: 27017
+    state: started
+    timeout: 60
+    delay: 1
+
 - name: Verify inner Aether OnRamp connection
   ansible.builtin.command: make aether-pingall
   args:
